@@ -24,7 +24,7 @@ site/                     the website (published as is)
   assets/js/views/        controls, passage, trace, inspector, compare
   assets/img/             favicon
   data/index.json         corpora, measures, fit per corpus × measure, feature families, list of texts
-  data/texts/*.json       one file per text: words, reading times, predictions, features
+  data/texts/*.json       one file per text (Provo passage, OneStop paragraph, Natural Stories part)
 tools/build_data.py       builds site/data/ from the SAERT pipeline outputs
 tools/requirements.txt    Python packages for the builder
 scripts/serve.sh          local preview
@@ -53,7 +53,9 @@ python tools/build_data.py --inputs /path/to/saert/results
 python scripts/check_site.py
 ```
 
-Choose which texts to include with `TEXTS` at the top of `tools/build_data.py`.
+The site includes every text: 55 Provo passages, 339 OneStop paragraphs (30 articles) and the 10 Natural
+Stories, each shown in parts of about 200 words. For a quick test, `--limit 2` keeps the first two
+documents of each corpus; `--device mps` (Apple) or `--device cuda` speeds up the SAE pass.
 
 ## Deploy
 

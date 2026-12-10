@@ -3,6 +3,10 @@
 .controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; border-bottom: 1px solid var(--rule); }
 .control { display: grid; gap: 3px; font-size: 13px; color: var(--mute); }
 select { font: 15px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; min-height: 40px; }
+.text-pick { display: flex; gap: 4px; }
+.text-pick select { max-width: min(420px, 70vw); }
+.text-pick button { font: 600 18px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; min-width: 40px; min-height: 40px; cursor: pointer; }
+.text-pick button:disabled { color: var(--rule); cursor: default; }
 input[type=range] { accent-color: var(--hum); width: 150px; min-height: 40px; }
 .seg { display: flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
 .seg button { font: 600 13px var(--sans); border: 0; background: var(--bg); color: var(--ink); padding: 0 12px; min-height: 40px; cursor: pointer; border-left: 1px solid var(--rule); }

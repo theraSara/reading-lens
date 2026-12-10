@@ -27,7 +27,14 @@
 
   <section class="controls band" aria-label="Controls">
     <label class="control">Corpus<select id="corpus"></select></label>
-    <label class="control">Text<select id="text"></select></label>
+    <div class="control">
+      <label for="text">Text <span id="text-count"></span></label>
+      <div class="text-pick">
+        <button type="button" id="prev-text" aria-label="Previous text">‹</button>
+        <select id="text"></select>
+        <button type="button" id="next-text" aria-label="Next text">›</button>
+      </div>
+    </div>
     <div class="control">Reading measure<div class="seg" id="measure" role="group" aria-label="Reading measure"></div></div>
     <label class="control">Colour words by
       <select id="colour">
@@ -67,7 +74,7 @@
   </section>
 
   <footer class="site-footer band">
-    Prototype with 9 texts from Provo, OneStop and Natural Stories. Predictions are fitted on other texts. Feature family names are ours; other feature labels are on Neuronpedia (automatic, unscored). <a href="about.html">How it works</a>.
+    Every text of Provo, OneStop (ordinary reading) and Natural Stories. Each prediction is fitted on other texts. Feature family names are ours; other feature labels are on Neuronpedia (automatic, unscored). <a href="about.html">How it works</a>.
   </footer>
 </body>
 </html>

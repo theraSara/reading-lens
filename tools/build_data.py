@@ -9,7 +9,8 @@ surprisal of the two words before) and SAE feature activations from GPT-2 small.
     pip install -r tools/requirements.txt
     HF_HUB_OFFLINE=1 python tools/build_data.py --inputs <folder>
 
-Writes site/data/index.json and one site/data/texts/<corpus>-<text_id>.json per text.
+Writes site/data/index.json and one site/data/texts/<key>.json per text: a Provo passage, a OneStop
+paragraph, or a part of about 200 words of a Natural Stories story. Use --limit 2 for a quick test.
 """
 from __future__ import annotations
 
@@ -103,25 +104,53 @@ def load_sae(site: str, device: str = "cpu"):
     return sae
 
 
-def run_words(words: list[str], sites: list[str], device: str = "cpu"):
-    """Per word: surprisal in bits (summed over sub-tokens) and SAE activations at the word's last token.
-    Context = the given words only, after a BOS token."""
+WINDOW, STRIDE = 1024, 512   # as the SAERT pipeline's long-context surprisal
+
+
+def document_features(words: list[str], device: str = "cpu") -> list[dict]:
+    """SAE features at each word's last token, reading the whole document (one Provo text, one OneStop
+    article, one Natural Stories story). Documents longer than GPT-2's window are read in 1024-token
+    windows moved by 512 tokens; each word is taken from the first window that
+    reaches it, so after the first window every word has at least 511 tokens of context.
+    Returns per word: active families at every site, top features and number active at TOP_SITES."""
     import torch
     model, tok = load_gpt2(device)
     ids, last = [tok.bos_token_id], []
     for i, w in enumerate(words):
         ids += tok.encode(w if i == 0 else " " + w)
         last.append(len(ids) - 1)
-    hooks = {s: load_sae(s, device).hook for s in sites}
-    with torch.inference_mode():
-        logits, cache = model.run_with_cache(torch.tensor([ids], device=device), names_filter=list(set(hooks.values())))
-        lp = torch.log_softmax(logits[0].float(), -1)
-        tb = -lp[:-1].gather(1, torch.tensor(ids[1:], device=device)[:, None])[:, 0] / np.log(2)
-        tb = torch.cat([torch.zeros(1, device=device), tb]).cpu().numpy()
-        first = [1] + [l + 1 for l in last[:-1]]
-        bits = np.array([tb[a:b + 1].sum() for a, b in zip(first, last)])
-        acts = {s: load_sae(s, device).encode(cache[h][0])[last].cpu().numpy() for s, h in hooks.items()}
-    return bits, acts
+    owner = {pos: i for i, pos in enumerate(last)}          # token position -> word index
+    saes = {s: load_sae(s, device) for s in SITES}
+    fam_by_site = {s: families_at(s) for s in SITES}
+    out = [None] * len(words)
+    n, start = len(ids), 0
+    while True:
+        end = min(start + WINDOW - (1 if start else 0), n)
+        window = ids[start:end] if start == 0 else [tok.bos_token_id] + ids[start:end]
+        offset = start - (0 if start == 0 else 1)            # window index k <-> document position k + offset
+        # words not covered by an earlier window: in later windows these have at least 511 tokens of context
+        positions = [p for p in range(start, end) if p in owner and out[owner[p]] is None]
+        if positions:
+            idx = torch.tensor([p - offset for p in positions], device=device)
+            with torch.inference_mode():
+                _, cache = model.run_with_cache(torch.tensor([window], device=device),
+                                                names_filter=list({sae.hook for sae in saes.values()}))
+                acts = {s: sae.encode(cache[sae.hook][0, idx]).cpu().numpy() for s, sae in saes.items()}
+            for r, p in enumerate(positions):
+                fams = {s: {name: round(float(acts[s][r, fs].max()), 1) for name, fs in fam_by_site[s].items()
+                            if acts[s][r, fs].max() > 0} for s in SITES}
+                top, n_active = {}, {}
+                for s in TOP_SITES:
+                    a = acts[s][r]
+                    order = np.argsort(-a)[:6]
+                    top[s] = [[int(j), round(float(a[j]), 1)] for j in order if a[j] > 0]
+                    n_active[s] = int((a > 0).sum())
+                out[owner[p]] = {"families": fams, "top": top, "n_active": n_active}
+        if end >= n:
+            break
+        start += STRIDE
+    assert all(o is not None for o in out), "some words got no features"
+    return out
 
 
 RUNS = [("provo", "ffd"), ("provo", "gzd"), ("provo", "trt"),
@@ -130,8 +159,7 @@ RUNS = [("provo", "ffd"), ("provo", "gzd"), ("provo", "trt"),
 CORPUS = {"provo": "Provo (eye tracking)", "onestop": "OneStop (eye tracking)",
           "natural_stories": "Natural Stories (self-paced reading)"}
 MEASURE = {"ffd": "First fixation", "gzd": "Gaze duration", "trt": "Total reading time", "spr": "Self-paced reading time"}
-TEXTS = {"provo": [1, 3, 13, 40], "onestop": [299, 128, 9], "natural_stories": [1, 2]}
-MAX_WORDS = 190                      # Natural Stories stories are long: keep whole sentences up to this length
+PART_WORDS = 200                     # Natural Stories stories (~1,000 words) are shown in parts of about this length
 TOP_SITES = ["L04", "L08", "L12", "Final"]
 GROUPS = {
     "length": ["word_length", "word_length_lag1", "word_length_lag2"],
@@ -178,10 +206,47 @@ def r2(y, p):
     return 1 - np.sum((y - p) ** 2) / np.sum((y - y.mean()) ** 2)
 
 
-def main(inputs: Path, out: Path):
-    data = {"corpora": CORPUS, "measures": MEASURE, "runs": [], "texts": {}, "features": {},
+def split_parts(sent_end: np.ndarray, target: int) -> list[tuple[int, int]]:
+    """Cut a long story at sentence ends into parts of about `target` words: [(first, last), ...]."""
+    ends = list(np.flatnonzero(sent_end == 1)) + [len(sent_end) - 1]
+    parts, first = [], 0
+    for e in ends:
+        if e - first + 1 >= target or e == len(sent_end) - 1:
+            if e >= first:
+                parts.append((first, int(e)))
+            first = e + 1
+    if len(parts) > 1 and parts[-1][1] - parts[-1][0] + 1 < target // 3:   # fold a short tail into the part before
+        parts[-2:] = [(parts[-2][0], parts[-1][1])]
+    return parts
+
+
+def text_units(corpus: str, d: pd.DataFrame) -> list[dict]:
+    """What the site shows as one text: a Provo passage, a OneStop paragraph, a part of a Natural Stories story.
+    Each unit knows its document (what GPT-2 reads as context) and its rows in the prediction table."""
+    units = []
+    if corpus == "onestop":
+        for article, a in d.groupby("article_id", sort=False):
+            paragraphs = sorted(a.text_id.unique())
+            for k, t in enumerate(paragraphs, 1):
+                units.append({"key": f"onestop:{t}", "group": str(article), "label": f"Paragraph {k} of {len(paragraphs)}",
+                              "doc": ("onestop", str(article)), "rows": a.index[a.text_id == t]})
+    elif corpus == "provo":
+        for t, g in d.groupby("text_id"):
+            units.append({"key": f"provo:{t}", "group": "Provo passages", "label": f"Passage {t}",
+                          "doc": ("provo", int(t)), "rows": g.index})
+    else:
+        for t, g in d.groupby("text_id"):
+            parts = split_parts(g.is_sentence_final.to_numpy(), PART_WORDS)
+            for j, (a, b) in enumerate(parts, 1):
+                units.append({"key": f"natural_stories:{t}.{j}", "group": f"Story {t}", "label": f"Part {j} of {len(parts)}",
+                              "doc": ("natural_stories", int(t)), "rows": g.index[a:b + 1]})
+    return units
+
+
+def main(inputs: Path, out: Path, limit: int | None = None, device: str = "cpu"):
+    data = {"corpora": CORPUS, "measures": MEASURE, "runs": [], "texts": {},
             "families": {n: [f"{s}:{f}" for s, f in v] for n, v in FAMILIES.items()}, "sites": SITES}
-    words_of = {}
+    documents = {}                      # (corpus, doc id) -> words, in reading order
     for corpus, measure in RUNS:
         d = pd.read_csv(inputs / f"baseline_{corpus}_{measure}" / f"{corpus}_predictions.csv")
         d = d[d.analysis_status.eq("included")].sort_values(["text_id", "word_position"]).reset_index(drop=True)
@@ -203,59 +268,60 @@ def main(inputs: Path, out: Path):
             "r2_controls": float(100 * r2(y, d.pred_controls.to_numpy())),
             "r2_lm": float(100 * r2(y, d.pred_long_spillover.to_numpy())),
             "median_ms": float(d.primary_RT.median()), "by_class": by_class})
-        for t in TEXTS[corpus]:
-            g = d[d.text_id == t]
-            if corpus == "natural_stories":
-                ends = np.flatnonzero(g.is_sentence_final.to_numpy() == 1)
-                g = g.iloc[: ends[ends < MAX_WORDS].max() + 1]
-            key = f"{corpus}:{t}"
-            words_of[key] = g.word.tolist()
-            p = parts.loc[g.index]
-            data["texts"].setdefault(key, {"corpus": corpus, "text_id": int(t), "words": g.word.tolist(),
-                                           "sent_end": g.is_sentence_final.astype(int).tolist(),
-                                           "surprisal": g.surprisal.round(2).tolist(),
-                                           "n_tokens": g.n_tokens.astype(int).tolist(),
-                                           "cls": g.cls.tolist(), "measures": {}})
-            data["texts"][key]["measures"][measure] = {
+
+        units = text_units(corpus, d)
+        if limit:
+            docs = list(dict.fromkeys(u["doc"] for u in units))[:limit]
+            units = [u for u in units if u["doc"] in docs]
+        for u in units:
+            g, p = d.loc[u["rows"]], parts.loc[u["rows"]]
+            documents.setdefault(u["doc"], {})
+            documents[u["doc"]].setdefault(u["key"], g.word.tolist())
+            t = data["texts"].setdefault(u["key"], {
+                "key": u["key"], "corpus": corpus, "group": u["group"], "label": u["label"], "doc": list(u["doc"]),
+                "words": g.word.tolist(), "sent_end": g.is_sentence_final.astype(int).tolist(),
+                "surprisal": g.surprisal.round(2).tolist(), "n_tokens": g.n_tokens.astype(int).tolist(),
+                "cls": g.cls.tolist(), "measures": {}})
+            assert t["words"] == g.word.tolist(), f"{u['key']}: words differ between measures"
+            t["measures"][measure] = {
                 "human": g.primary_RT.round(1).tolist(),
                 "pred_controls": np.exp(g.pred_controls).round(1).tolist(),
                 "pred_lm": np.exp(g.pred_long_spillover).round(1).tolist(),
-                "parts": {k: p[k].round(4).tolist() for k in ["base", *GROUPS]},
+                "parts": {k: p[k].round(3).tolist() for k in ["base", *GROUPS]},
             }
-        print(f"{corpus} {measure}: {len(d)} words, R2 controls {data['runs'][-1]['r2_controls']:.2f}, "
-              f"+surprisal {data['runs'][-1]['r2_lm']:.2f}")
-
-    # SAE features: families at every site, the strongest features at a few sites
-    fam_by_site = {s: families_at(s) for s in SITES}
-    for key, words in words_of.items():
-        _, acts = run_words(words, SITES)
-        fams, top = [], {s: [] for s in TOP_SITES}
-        for i in range(len(words)):
-            fams.append({s: {n: round(float(acts[s][i, fs].max()), 2) for n, fs in fam_by_site[s].items()
-                             if acts[s][i, fs].max() > 0} for s in SITES})
-            for s in TOP_SITES:
-                a = acts[s][i]
-                idx = np.argsort(-a)[:6]
-                top[s].append([[int(j), round(float(a[j]), 2)] for j in idx if a[j] > 0])
-        data["features"][key] = {"families": fams, "top": top,
-                                 "n_active": {s: (acts[s] > 0).sum(1).astype(int).tolist() for s in TOP_SITES}}
-        print("features:", key)
+        print(f"{corpus} {measure}: {len(d)} words, {len(units)} texts, R2 controls "
+              f"{data['runs'][-1]['r2_controls']:.2f}, +surprisal {data['runs'][-1]['r2_lm']:.2f}", flush=True)
 
     out.mkdir(parents=True, exist_ok=True)
     (out / "texts").mkdir(exist_ok=True)
     for old in (out / "texts").glob("*.json"):
         old.unlink()
+
+    # SAE features: GPT-2 reads each whole document; every text gets the slice for its own words
     listing = []
-    for key, t in data["texts"].items():
-        slug = key.replace(":", "-")
-        t = {**t, "key": key, "features": data["features"][key]}
-        (out / "texts" / f"{slug}.json").write_text(json.dumps(t, separators=(",", ":")))
-        listing.append({"key": key, "file": f"texts/{slug}.json", "corpus": t["corpus"], "text_id": t["text_id"],
-                        "n_words": len(t["words"]), "preview": " ".join(t["words"][:6]), "measures": sorted(t["measures"])})
+    for n_doc, (doc, unit_words) in enumerate(documents.items(), 1):
+        words = [w for ws in unit_words.values() for w in ws]
+        feats = document_features(words, device)
+        at = 0
+        for key, ws in unit_words.items():
+            f = feats[at:at + len(ws)]
+            at += len(ws)
+            t = data["texts"][key]
+            t["features"] = {"families": [x["families"] for x in f],
+                             "top": {s: [x["top"][s] for x in f] for s in TOP_SITES},
+                             "n_active": {s: [x["n_active"][s] for x in f] for s in TOP_SITES}}
+            slug = key.replace(":", "-")
+            (out / "texts" / f"{slug}.json").write_text(json.dumps(t, separators=(",", ":")))
+            listing.append({"key": key, "file": f"texts/{slug}.json", "corpus": t["corpus"], "group": t["group"],
+                            "label": t["label"], "n_words": len(t["words"]), "preview": " ".join(t["words"][:8]),
+                            "measures": sorted(t["measures"])})
+            del t["features"]
+        print(f"features {n_doc}/{len(documents)}: {doc[0]} {doc[1]} ({len(words)} words)", flush=True)
+
     index = {k: data[k] for k in ("corpora", "measures", "runs", "families", "sites")}
     index.update({"texts": listing, "feature_sites": TOP_SITES, "model": "GPT-2 small",
                   "sae": "Joseph Bloom residual SAEs (jbloom/GPT2-Small-SAEs-Reformatted), 24,576 features per site"})
-    (out / "index.json").write_text(json.dumps(index, indent=1))
+    (out / "index.json").write_text(json.dumps(index, separators=(",", ":")))
     size = sum(f.stat().st_size for f in out.rglob("*.json")) / 1e6
     print(f"{out}: index.json + {len(listing)} text files, {size:.1f} MB")
 
@@ -265,4 +331,6 @@ if __name__ == "__main__":
     ap.add_argument("--inputs", type=Path, required=True,
                     help="folder with baseline_<corpus>_<measure>/<corpus>_predictions.csv from the SAERT pipeline")
     ap.add_argument("--out", type=Path, default=ROOT / "site" / "data")
+    ap.add_argument("--limit", type=int, default=None, help="only the first N documents per corpus (quick test)")
+    ap.add_argument("--device", default="cpu", help="cpu, mps or cuda")
     main(**vars(ap.parse_args()))

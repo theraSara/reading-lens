@@ -15,6 +15,12 @@ for entry in index.get("texts", []):
         errors.append(f"missing {path.relative_to(SITE)}")
         continue
     text = json.loads(path.read_text())
+    for name in ("group", "label"):
+        if name not in entry:
+            errors.append(f"{entry['key']}: listing has no '{name}'")
+    if "features" not in text:
+        errors.append(f"{entry['key']}: no features")
+        continue
     n = len(text["words"])
     for name in ("sent_end", "surprisal", "n_tokens", "cls"):
         if len(text[name]) != n:

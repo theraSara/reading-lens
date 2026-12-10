@@ -2,7 +2,7 @@
 import { $ } from "./lib/util.js";
 import { loadIndex, loadText } from "./lib/data.js";
 import { state, readHash, writeHash } from "./lib/state.js";
-import { normalise, renderControls } from "./views/controls.js";
+import { neighbourText, normalise, renderControls } from "./views/controls.js";
 import { renderPassage } from "./views/passage.js";
 import { renderTrace } from "./views/trace.js";
 import { renderInspector } from "./views/inspector.js";
@@ -45,6 +45,9 @@ function bind() {
     openText(index.texts.find((t) => t.corpus === e.target.value).key);
   });
   $("text").addEventListener("change", (e) => { state.word = null; openText(e.target.value); });
+  for (const [id, step] of [["prev-text", -1], ["next-text", 1]]) {
+    $(id).addEventListener("click", () => { state.word = null; openText(neighbourText(index, step)); });
+  }
   $("measure").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (b) { state.measure = b.dataset.m; renderAll(); }
