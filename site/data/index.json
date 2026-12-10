@@ -1,0 +1,617 @@
+{
+ "corpora": {
+  "provo": "Provo (eye tracking)",
+  "onestop": "OneStop (eye tracking)",
+  "natural_stories": "Natural Stories (self-paced reading)"
+ },
+ "measures": {
+  "ffd": "First fixation",
+  "gzd": "Gaze duration",
+  "trt": "Total reading time",
+  "spr": "Self-paced reading time"
+ },
+ "runs": [
+  {
+   "corpus": "provo",
+   "measure": "ffd",
+   "n_words": 2743,
+   "n_texts": 55,
+   "r2_controls": 17.93378292253791,
+   "r2_lm": 19.414332625398124,
+   "median_ms": 207.2289156626506,
+   "by_class": [
+    {
+     "cls": "content, one token",
+     "n": 1269,
+     "resid_controls": 1.0444772319756446,
+     "resid_lm": 1.1072594687447943,
+     "abs_controls": 6.727420954747014,
+     "abs_lm": 6.618636837601261
+    },
+    {
+     "cls": "content, several tokens",
+     "n": 154,
+     "resid_controls": -1.787946806039729,
+     "resid_lm": -2.2961252632327045,
+     "abs_controls": 7.1027220012716334,
+     "abs_lm": 6.9447804380384985
+    },
+    {
+     "cls": "function word",
+     "n": 1038,
+     "resid_controls": -0.3623937421439733,
+     "resid_lm": -0.34770547889259457,
+     "abs_controls": 7.460889881151626,
+     "abs_lm": 7.39902138831859
+    },
+    {
+     "cls": "punctuation",
+     "n": 282,
+     "resid_controls": -2.3629924166112373,
+     "resid_lm": -2.434577854457605,
+     "abs_controls": 9.954490123299761,
+     "abs_lm": 9.95080934974873
+    }
+   ]
+  },
+  {
+   "corpus": "provo",
+   "measure": "gzd",
+   "n_words": 2743,
+   "n_texts": 55,
+   "r2_controls": 52.385171533625495,
+   "r2_lm": 54.82234225711622,
+   "median_ms": 229.18571428571428,
+   "by_class": [
+    {
+     "cls": "content, one token",
+     "n": 1269,
+     "resid_controls": -0.15843077506410969,
+     "resid_lm": 0.0321751248160288,
+     "abs_controls": 9.009150344800153,
+     "abs_lm": 8.600019961769606
+    },
+    {
+     "cls": "content, several tokens",
+     "n": 154,
+     "resid_controls": 2.194461598987725,
+     "resid_lm": 0.8859261414653242,
+     "abs_controls": 13.879424213864885,
+     "abs_lm": 12.909448748892055
+    },
+    {
+     "cls": "function word",
+     "n": 1038,
+     "resid_controls": 0.6790639787452888,
+     "resid_lm": 0.6857558150424011,
+     "abs_controls": 8.670050396229383,
+     "abs_lm": 8.610656283229334
+    },
+    {
+     "cls": "punctuation",
+     "n": 282,
+     "resid_controls": -2.93652114606244,
+     "resid_lm": -3.14555087295499,
+     "abs_controls": 16.768935810672783,
+     "abs_lm": 16.818988837123857
+    }
+   ]
+  },
+  {
+   "corpus": "provo",
+   "measure": "trt",
+   "n_words": 2743,
+   "n_texts": 55,
+   "r2_controls": 53.08424648789705,
+   "r2_lm": 58.04267053361487,
+   "median_ms": 264.7837837837838,
+   "by_class": [
+    {
+     "cls": "content, one token",
+     "n": 1269,
+     "resid_controls": -0.006874918771780635,
+     "resid_lm": 0.2943665903856835,
+     "abs_controls": 12.281404378010647,
+     "abs_lm": 11.343078580575785
+    },
+    {
+     "cls": "content, several tokens",
+     "n": 154,
+     "resid_controls": 4.166824089514576,
+     "resid_lm": 2.0643513179702535,
+     "abs_controls": 17.81795089674475,
+     "abs_lm": 15.543201057388101
+    },
+    {
+     "cls": "function word",
+     "n": 1038,
+     "resid_controls": 0.5327477153228157,
+     "resid_lm": 0.5611860384310652,
+     "abs_controls": 11.196001091451755,
+     "abs_lm": 10.82332854948672
+    },
+    {
+     "cls": "punctuation",
+     "n": 282,
+     "resid_controls": -4.172381343436168,
+     "resid_lm": -4.512084747139179,
+     "abs_controls": 19.16020824736207,
+     "abs_lm": 18.79117485689072
+    }
+   ]
+  },
+  {
+   "corpus": "onestop",
+   "measure": "ffd",
+   "n_words": 36826,
+   "n_texts": 339,
+   "r2_controls": 4.642556373665585,
+   "r2_lm": 5.073113930878959,
+   "median_ms": 191.6846590909091,
+   "by_class": [
+    {
+     "cls": "content, one token",
+     "n": 16896,
+     "resid_controls": 1.0919357510551357,
+     "resid_lm": 1.2083219908827607,
+     "abs_controls": 10.043277959994775,
+     "abs_lm": 9.997237215010953
+    },
+    {
+     "cls": "content, several tokens",
+     "n": 1987,
+     "resid_controls": 0.24746064852550195,
+     "resid_lm": 0.017889649629725845,
+     "abs_controls": 9.744096062720716,
+     "abs_lm": 9.745044794329964
+    },
+    {
+     "cls": "function word",
+     "n": 12875,
+     "resid_controls": -0.5546315930746043,
+     "resid_lm": -0.4871482838915839,
+     "abs_controls": 11.868556231752946,
+     "abs_lm": 11.840367227231505
+    },
+    {
+     "cls": "punctuation",
+     "n": 5068,
+     "resid_controls": -2.353194032719085,
+     "resid_lm": -2.8216618419666646,
+     "abs_controls": 11.80225226801873,
+     "abs_lm": 11.85690168965566
+    }
+   ]
+  },
+  {
+   "corpus": "onestop",
+   "measure": "gzd",
+   "n_words": 36826,
+   "n_texts": 339,
+   "r2_controls": 22.215624907676002,
+   "r2_lm": 23.28633279088994,
+   "median_ms": 204.52,
+   "by_class": [
+    {
+     "cls": "content, one token",
+     "n": 16896,
+     "resid_controls": -0.12059313892849742,
+     "resid_lm": 0.15821134634513223,
+     "abs_controls": 12.364796949413204,
+     "abs_lm": 12.20166790303491
+    },
+    {
+     "cls": "content, several tokens",
+     "n": 1987,
+     "resid_controls": 4.243670590816885,
+     "resid_lm": 3.747400836633962,
+     "abs_controls": 16.44671638988992,
+     "abs_lm": 16.06572366865929
+    },
+    {
+     "cls": "function word",
+     "n": 12875,
+     "resid_controls": 0.32171279461998775,
+     "resid_lm": 0.461060915062846,
+     "abs_controls": 12.883035579835472,
+     "abs_lm": 12.809525894307042
+    },
+    {
+     "cls": "punctuation",
+     "n": 5068,
+     "resid_controls": -2.08061353045162,
+     "resid_lm": -3.1657251791629246,
+     "abs_controls": 16.023847213150383,
+     "abs_lm": 16.19902588072758
+    }
+   ]
+  },
+  {
+   "corpus": "onestop",
+   "measure": "trt",
+   "n_words": 36826,
+   "n_texts": 339,
+   "r2_controls": 35.822041977098806,
+   "r2_lm": 37.1343676682374,
+   "median_ms": 272.88117647058823,
+   "by_class": [
+    {
+     "cls": "content, one token",
+     "n": 16896,
+     "resid_controls": 0.5293453522638101,
+     "resid_lm": 0.9894869616349783,
+     "abs_controls": 19.397491404688026,
+     "abs_lm": 19.06208615693782
+    },
+    {
+     "cls": "content, several tokens",
+     "n": 1987,
+     "resid_controls": 6.546542352148404,
+     "resid_lm": 5.6759586897611545,
+     "abs_controls": 24.100288644070712,
+     "abs_lm": 23.482365095430076
+    },
+    {
+     "cls": "function word",
+     "n": 12875,
+     "resid_controls": -0.4126984964103054,
+     "resid_lm": -0.16377789823790115,
+     "abs_controls": 18.663137860488085,
+     "abs_lm": 18.486130383413705
+    },
+    {
+     "cls": "punctuation",
+     "n": 5068,
+     "resid_controls": -3.2692996480591185,
+     "resid_lm": -5.082193173546256,
+     "abs_controls": 22.41727200924077,
+     "abs_lm": 22.72273654707819
+    }
+   ]
+  },
+  {
+   "corpus": "natural_stories",
+   "measure": "spr",
+   "n_words": 10256,
+   "n_texts": 10,
+   "r2_controls": 47.005083228861956,
+   "r2_lm": 52.39525502610529,
+   "median_ms": 330.07346592661116,
+   "by_class": [
+    {
+     "cls": "content, one token",
+     "n": 4442,
+     "resid_controls": -0.7211008358759856,
+     "resid_lm": -0.6323310234021904,
+     "abs_controls": 5.80729334372797,
+     "abs_lm": 5.554383295888064
+    },
+    {
+     "cls": "content, several tokens",
+     "n": 456,
+     "resid_controls": 0.3584563669676975,
+     "resid_lm": 0.28754220145627846,
+     "abs_controls": 7.835920467293191,
+     "abs_lm": 7.163931615780686
+    },
+    {
+     "cls": "function word",
+     "n": 4082,
+     "resid_controls": 0.30747103228277806,
+     "resid_lm": 0.37124426190693255,
+     "abs_controls": 5.630096378791703,
+     "abs_lm": 5.361087591524472
+    },
+    {
+     "cls": "punctuation",
+     "n": 1276,
+     "resid_controls": 1.6394862406149797,
+     "resid_lm": 1.316773524138301,
+     "abs_controls": 7.70362039663796,
+     "abs_lm": 7.411235498405447
+    }
+   ]
+  }
+ ],
+ "families": {
+  "dash \u2013": [
+   "L01:7883",
+   "L02:762",
+   "L02:7058",
+   "L03:23615",
+   "L03:24083",
+   "L04:7683",
+   "L04:12838",
+   "L04:12887",
+   "L05:14071",
+   "L05:17731",
+   "L05:20314",
+   "L06:1922",
+   "L06:2348",
+   "L06:11139",
+   "L06:22340",
+   "L07:5844",
+   "L07:21290",
+   "L07:24400",
+   "L08:1404",
+   "L08:11459",
+   "L08:18338",
+   "L08:22361",
+   "L09:3516",
+   "L09:3561",
+   "L10:4926",
+   "L10:6628",
+   "L10:23012",
+   "L11:7223",
+   "L11:20366",
+   "L12:10308",
+   "L12:17074",
+   "Final:2826"
+  ],
+  "closes a quotation ,\u201d .\u201d": [
+   "L01:21430",
+   "L02:13403",
+   "L03:11965",
+   "L04:11712",
+   "L04:23039",
+   "L05:10726",
+   "L06:19092",
+   "L07:19258",
+   "L08:153",
+   "L08:23244",
+   "L09:12034",
+   "L09:13805",
+   "L10:9747",
+   "L10:17970",
+   "L11:8428",
+   "L11:15095",
+   "L12:13119",
+   "L12:18648",
+   "Final:16450",
+   "Final:24339"
+  ],
+  "dash \u2013 (second family)": [
+   "L03:21547",
+   "L04:16877",
+   "L05:12652",
+   "L06:196",
+   "L07:23929",
+   "L08:2890",
+   "L09:8636",
+   "L10:8478",
+   "L11:4586",
+   "L12:24106"
+  ],
+  "opens a quotation \u201cThe \u201cWe": [
+   "L04:19722",
+   "L06:7164",
+   "L06:22786",
+   "L07:19366",
+   "L08:1085",
+   "L08:7613",
+   "L09:12203",
+   "L10:7087",
+   "L11:13005",
+   "L12:16431",
+   "Final:11620"
+  ],
+  "previous word is 'The'": [
+   "L01:22875",
+   "L02:18288",
+   "L03:19994",
+   "L04:15356",
+   "L05:23465",
+   "L06:14529",
+   "L06:22603",
+   "L07:20964",
+   "L08:1446",
+   "L08:17741",
+   "L09:152"
+  ],
+  "closes a quotation ?\u201d !\u201d": [
+   "L03:3694",
+   "L04:1251",
+   "L04:12103",
+   "L05:16892",
+   "L06:2444",
+   "L07:12431",
+   "L08:1321",
+   "L09:9561",
+   "L10:2842",
+   "Final:1695"
+  ],
+  "the word 'The'": [
+   "L01:131",
+   "L01:5271",
+   "L02:8100",
+   "L03:15639",
+   "L04:14953",
+   "L04:22311",
+   "L05:4062",
+   "L11:19184"
+  ],
+  "opens a quotation (smaller)": [
+   "L04:13771",
+   "L05:20297",
+   "L06:4252",
+   "L07:543",
+   "L08:12332"
+  ],
+  "dash / colon": [
+   "L02:19226",
+   "L03:17028",
+   "L04:19546",
+   "L05:260"
+  ],
+  "years, after 'In'": [
+   "L06:18394",
+   "L07:12440",
+   "L08:14751",
+   "L12:3760"
+  ],
+  "closes a quotation (late)": [
+   "L10:8339",
+   "L11:8132",
+   "L11:13533",
+   "L12:4113"
+  ],
+  "dash (L07\u2013L09)": [
+   "L07:7772",
+   "L08:15456",
+   "L09:22673"
+  ],
+  "dash (L09\u2013L11)": [
+   "L09:14772",
+   "L10:21827",
+   "L11:15431"
+  ],
+  "previous word is 'In'": [
+   "L03:14362",
+   "L04:18131",
+   "L05:817"
+  ],
+  "previous word is 'The' (L08\u2013L10)": [
+   "L08:1232",
+   "L09:24300",
+   "L10:1102"
+  ]
+ },
+ "sites": [
+  "L01",
+  "L02",
+  "L03",
+  "L04",
+  "L05",
+  "L06",
+  "L07",
+  "L08",
+  "L09",
+  "L10",
+  "L11",
+  "L12",
+  "Final"
+ ],
+ "texts": [
+  {
+   "key": "provo:1",
+   "file": "texts/provo-1.json",
+   "corpus": "provo",
+   "text_id": 1,
+   "n_words": 57,
+   "preview": "There are now rumblings that Apple",
+   "measures": [
+    "ffd",
+    "gzd",
+    "trt"
+   ]
+  },
+  {
+   "key": "provo:3",
+   "file": "texts/provo-3.json",
+   "corpus": "provo",
+   "text_id": 3,
+   "n_words": 58,
+   "preview": "I agree that California's three strikes",
+   "measures": [
+    "ffd",
+    "gzd",
+    "trt"
+   ]
+  },
+  {
+   "key": "provo:13",
+   "file": "texts/provo-13.json",
+   "corpus": "provo",
+   "text_id": 13,
+   "n_words": 53,
+   "preview": "Bob Murphy, the Senior PGA Tour",
+   "measures": [
+    "ffd",
+    "gzd",
+    "trt"
+   ]
+  },
+  {
+   "key": "provo:40",
+   "file": "texts/provo-40.json",
+   "corpus": "provo",
+   "text_id": 40,
+   "n_words": 46,
+   "preview": "Police in Georgia have shut down",
+   "measures": [
+    "ffd",
+    "gzd",
+    "trt"
+   ]
+  },
+  {
+   "key": "onestop:299",
+   "file": "texts/onestop-299.json",
+   "corpus": "onestop",
+   "text_id": 299,
+   "n_words": 153,
+   "preview": "\u201cI shifted towards it naturally,\u201d he",
+   "measures": [
+    "ffd",
+    "gzd",
+    "trt"
+   ]
+  },
+  {
+   "key": "onestop:128",
+   "file": "texts/onestop-128.json",
+   "corpus": "onestop",
+   "text_id": 128,
+   "n_words": 156,
+   "preview": "Inky was brought to the National",
+   "measures": [
+    "ffd",
+    "gzd",
+    "trt"
+   ]
+  },
+  {
+   "key": "onestop:9",
+   "file": "texts/onestop-9.json",
+   "corpus": "onestop",
+   "text_id": 9,
+   "n_words": 152,
+   "preview": "\u201cI knew very little about my",
+   "measures": [
+    "ffd",
+    "gzd",
+    "trt"
+   ]
+  },
+  {
+   "key": "natural_stories:1",
+   "file": "texts/natural_stories-1.json",
+   "corpus": "natural_stories",
+   "text_id": 1,
+   "n_words": 171,
+   "preview": "If you were to journey to",
+   "measures": [
+    "spr"
+   ]
+  },
+  {
+   "key": "natural_stories:2",
+   "file": "texts/natural_stories-2.json",
+   "corpus": "natural_stories",
+   "text_id": 2,
+   "n_words": 176,
+   "preview": "A clear and joyous day it",
+   "measures": [
+    "spr"
+   ]
+  }
+ ],
+ "feature_sites": [
+  "L04",
+  "L08",
+  "L12",
+  "Final"
+ ],
+ "model": "GPT-2 small",
+ "sae": "Joseph Bloom residual SAEs (jbloom/GPT2-Small-SAEs-Reformatted), 24,576 features per site"
+}

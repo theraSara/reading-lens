@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works · Reading lens</title>
+  <meta name="description" content="Data, reading measures, the surprisal-to-reading-time model and the SAE features behind Reading lens.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/article.css">
+</head>
+<body>
+  <header class="site-header band">
+    <div>
+      <a class="brand" href="./"><img src="assets/img/favicon.svg" alt=""><strong>Reading lens</strong></a>
+      <p class="tagline">How people read, how GPT-2 small's surprisal predicts it, and what the model has active on each word.</p>
+    </div>
+    <nav aria-label="Main">
+      <a href="./">Explorer</a>
+      <a href="about.html" aria-current="page">How it works</a>
+    </nav>
+  </header>
+
+  <main class="band article">
+    <h1>How it works</h1>
+    <p>Reading lens shows; it does not explain. It puts three things side by side for every word: how long people looked at it, how long a standard surprisal model predicts they would look, and what is active inside the language model at that word.</p>
+
+    <h2>Reading data</h2>
+    <table>
+      <thead><tr><th>Corpus</th><th>Method</th><th>Measures</th><th>Texts in the full corpus</th></tr></thead>
+      <tbody>
+        <tr><td>Provo</td><td>eye tracking</td><td>first fixation, gaze duration, total reading time</td><td>55 short passages</td></tr>
+        <tr><td>OneStop (ordinary reading)</td><td>eye tracking</td><td>first fixation, gaze duration, total reading time</td><td>30 articles (339 paragraphs)</td></tr>
+        <tr><td>Natural Stories</td><td>self-paced reading</td><td>reading time per word</td><td>10 stories</td></tr>
+      </tbody>
+    </table>
+    <p><b>First fixation</b>: the first look at a word. <b>Gaze duration</b>: all looks before the eyes leave the word for the first time. <b>Total reading time</b>: all looks, including re-reading. Each value is the mean over readers.</p>
+
+    <h2>From surprisal to a predicted reading time</h2>
+    <p>Surprisal is how unexpected a word is to the model: −log₂ p(word | preceding words), in bits, summed over the word's GPT-2 tokens. A linear model turns it into a reading time:</p>
+    <p class="formula">log RT = intercept + frequency + length + position + sentence end (this word and the 2 before) + surprisal (this word) + surprisal (2 words before)</p>
+    <p>The <b>controls-only</b> line drops the surprisal terms. Both models are fitted on 9 of 10 groups of texts and predict the 10th, so every prediction on the site is for a text the model did not see. The word inspector shows the same prediction split into its parts, each as a percentage change from the average word.</p>
+    <p><b>Mismatch</b> = 100 · ln(human / predicted). Positive: people were slower than predicted.</p>
+
+    <h2>Model features</h2>
+    <p>Features come from sparse autoencoders (SAEs) trained by Joseph Bloom on GPT-2 small's residual stream: 24,576 features at each of 13 sites. Site L01 is the input of block 1 (Neuronpedia layer 0); Final is the output of the last block.</p>
+    <p>A <b>feature family</b> is a group of features, one or more per layer, that switch on for mostly the same words and that help predict OneStop reading times. The 15 families track surface form: dashes, opening and closing quotation marks, the word "The" and the word after it, and years after "In". Other features link to their Neuronpedia pages, whose labels are written automatically by a language model and are not checked.</p>
+
+    <h2>What the site does not claim</h2>
+    <ul>
+      <li>That an active feature causes a reading slowdown or speed-up.</li>
+      <li>That GPT-2 reads like people. The comparison shows where a standard surprisal model fits and where it does not.</li>
+    </ul>
+
+    <h2>References</h2>
+    <ul>
+      <li>Hale (2001); Levy (2008): surprisal theory.</li>
+      <li>Wilcox et al. (2020), On the predictive power of neural language models for human real-time comprehension behavior.</li>
+      <li>Kuribayashi et al. (2021), Lower perplexity is not always human-like.</li>
+      <li>Oh &amp; Schuler (2023), Why does surprisal from larger transformer-based language models provide a poorer fit to human reading times?</li>
+      <li>Luke &amp; Christianson (2018), The Provo Corpus; Futrell et al. (2018), The Natural Stories Corpus; Berzak et al., OneStop eye-movements.</li>
+      <li>Bloom (2024), GPT-2 small residual stream SAEs; <a href="https://www.neuronpedia.org">Neuronpedia</a>.</li>
+    </ul>
+  </main>
+
+  <footer class="site-footer band">Reading lens prototype. Source and data builder: <a href="https://github.com/theraSara/reading-lens">github.com/theraSara/reading-lens</a>.</footer>
+</body>
+</html>

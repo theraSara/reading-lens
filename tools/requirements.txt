@@ -1,0 +1,7 @@
+numpy
+pandas
+torch
+transformers
+transformer_lens
+sae_lens>=6.5
+huggingface_hub

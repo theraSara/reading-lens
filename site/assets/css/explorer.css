@@ -1,0 +1,68 @@
+/* Explorer page: controls, passage, sentence trace, word inspector, comparison table */
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; border-bottom: 1px solid var(--rule); }
+.control { display: grid; gap: 3px; font-size: 13px; color: var(--mute); }
+select { font: 15px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; min-height: 40px; }
+input[type=range] { accent-color: var(--hum); width: 150px; min-height: 40px; }
+.seg { display: flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 13px var(--sans); border: 0; background: var(--bg); color: var(--ink); padding: 0 12px; min-height: 40px; cursor: pointer; border-left: 1px solid var(--rule); }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+
+.explorer { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; padding-top: 16px; }
+.loading { color: var(--mute); font-style: italic; }
+
+.passage { font: 18px/2.05 var(--serif); margin: 0; max-width: none; }
+.w { padding: 2px; border-radius: 3px; cursor: pointer; border-bottom: 3px solid transparent; }
+.w.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
+.w.insent { box-shadow: inset 0 -1px 0 var(--mute); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--mute); margin: 8px 0 0; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 22px; height: 0; border-top: 3px solid; }
+.sw.dashed { border-top-style: dashed; }
+.sw.dotted { border-top-style: dotted; }
+.box { width: 12px; height: 10px; }
+.ramp { width: 90px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, rgba(var(--fast), .85), transparent, rgba(var(--slow), .85)); }
+
+.trace { margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.fig { position: relative; height: 300px; }
+.fig svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+svg text { font: 13px var(--sans); fill: var(--ink); }
+svg .ax { fill: var(--mute); }
+svg .wordlab { font-family: var(--serif); }
+
+.inspector { border-left: 1px solid var(--rule); padding-left: 22px; }
+.inspector .word { font: 600 24px/1.2 var(--serif); margin: 0; }
+.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 14px; }
+.figures div { background: var(--panel); border-radius: 6px; padding: 8px 10px; }
+.figures b { display: block; font: 700 22px/1.1 var(--sans); white-space: nowrap; }
+.figures span { font-size: 12px; color: var(--mute); }
+.part { display: grid; grid-template-columns: 11em minmax(0, 1fr) 4.6em; gap: 8px; align-items: center; font-size: 13px; margin: 3px 0; }
+.part.total { font-weight: 600; }
+.track { position: relative; height: 14px; background: var(--panel); border-radius: 2px; display: block; }
+.track i { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.feat { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 3.4em; gap: 8px; align-items: center; font-size: 13px; margin: 4px 0; }
+.tag { display: inline-block; background: var(--feat); color: #101418; border-radius: 3px; padding: 0 5px; font-size: 12px; margin-top: 2px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 7px 8px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
+th { font-weight: 600; color: var(--mute); font-size: 13px; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.current { background: var(--panel); }
+.dumbbell { position: relative; height: 16px; min-width: 120px; }
+.dumbbell i { position: absolute; top: 7px; height: 2px; background: var(--rule); }
+.dumbbell b { position: absolute; top: 3px; width: 10px; height: 10px; border-radius: 50%; margin-left: -5px; }
+.cell { display: inline-block; min-width: 3.6em; text-align: right; padding: 2px 6px; border-radius: 3px; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 900px) {
+  .explorer { grid-template-columns: minmax(0, 1fr); }
+  .inspector { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 14px; }
+}
+@media (max-width: 600px) {
+  .passage { font-size: 17px; }
+  .figures b { font-size: 19px; }
+  input[type=range] { width: 120px; }
+  .part { grid-template-columns: 8.5em minmax(0, 1fr) 4.2em; }
+}

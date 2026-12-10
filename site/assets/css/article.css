@@ -1,0 +1,9 @@
+/* Text pages (About) */
+
+.article { max-width: 860px; }
+.article h2 { margin-top: 28px; }
+.article p, .article li { font-size: 16px; line-height: 1.6; }
+.article table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0; }
+.article th, .article td { padding: 7px 8px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.article th { font-weight: 600; color: var(--mute); font-size: 13px; }
+.formula { font: 15px/1.6 var(--serif); background: var(--panel); border-radius: 6px; padding: 10px 14px; overflow-x: auto; }

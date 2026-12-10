@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reading lens</title>
+  <meta name="description" content="See how people read a text, how a language model's surprisal predicts their reading times, and which model features are active on each word.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/explorer.css">
+  <script type="module" src="assets/js/main.js"></script>
+</head>
+<body>
+  <header class="site-header band">
+    <div>
+      <a class="brand" href="./"><img src="assets/img/favicon.svg" alt=""><strong>Reading lens</strong></a>
+      <p class="tagline">How people read, how GPT-2 small's surprisal predicts it, and what the model has active on each word.</p>
+    </div>
+    <nav aria-label="Main">
+      <a href="./" aria-current="page">Explorer</a>
+      <a href="about.html">How it works</a>
+    </nav>
+  </header>
+
+  <section class="controls band" aria-label="Controls">
+    <label class="control">Corpus<select id="corpus"></select></label>
+    <label class="control">Text<select id="text"></select></label>
+    <div class="control">Reading measure<div class="seg" id="measure" role="group" aria-label="Reading measure"></div></div>
+    <label class="control">Colour words by
+      <select id="colour">
+        <option value="mismatch">Human vs model mismatch</option>
+        <option value="human">Human reading time</option>
+        <option value="surprisal">GPT-2 surprisal</option>
+      </select>
+    </label>
+    <label class="control">Feature family<select id="family"></select></label>
+    <label class="control">SAE layer <span id="site-label">L08</span><input type="range" id="site" min="0" max="12" value="7"></label>
+  </section>
+
+  <main class="explorer band">
+    <section aria-label="Text and sentence trace">
+      <p class="passage" id="passage"><span class="loading">Loading…</span></p>
+      <div class="legend" id="passage-legend"></div>
+      <div class="trace">
+        <h2 id="trace-title">Sentence</h2>
+        <div class="scroll">
+          <div class="fig" id="trace-figure"><svg id="trace" role="img" aria-label="Human and predicted reading time per word"></svg></div>
+        </div>
+        <div class="legend">
+          <span class="key"><span class="sw" style="border-color:var(--hum)"></span>Human (mean over readers)</span>
+          <span class="key"><span class="sw dashed" style="border-color:var(--lm)"></span>Predicted: controls + GPT-2 surprisal</span>
+          <span class="key"><span class="sw dotted" style="border-color:var(--ctl)"></span>Predicted: controls only</span>
+          <span class="key"><span class="box" style="background:color-mix(in srgb, var(--lm) 25%, transparent)"></span>Surprisal (bits, right axis)</span>
+        </div>
+      </div>
+    </section>
+    <aside class="inspector" id="inspector" aria-label="Word inspector"></aside>
+  </main>
+
+  <section class="band rule-top" aria-labelledby="compare-title">
+    <h2 id="compare-title">How close does surprisal get, across corpora and measures?</h2>
+    <p class="note">Held-out variance explained in log reading time (grouped 10-fold by text, all words of each corpus). Right: mean mismatch by word type after adding surprisal, % (+ = people slower than predicted).</p>
+    <div class="scroll"><table id="compare"></table></div>
+  </section>
+
+  <footer class="site-footer band">
+    Prototype with 9 texts from Provo, OneStop and Natural Stories. Predictions are fitted on other texts. Feature family names are ours; other feature labels are on Neuronpedia (automatic, unscored). <a href="about.html">How it works</a>.
+  </footer>
+</body>
+</html>
